@@ -32,8 +32,11 @@ public sealed class Workflow(HubDbContext db, ILogger<Workflow> log)
         var existing = await db.Requests.AsNoTracking().SingleOrDefaultAsync(x => x.ClientRequestId == input.ClientRequestId, ct);
         if (existing is not null) return (await Replay(existing, actor, input, justification, ct), false);
         if (actor.ManagerId is null) throw new HubError(400, "A requester must have an assigned manager.");
-        if (!await db.Applications.AnyAsync(x => x.Id == input.ApplicationId, ct))
+        var ownerId = await db.Applications.Where(x => x.Id == input.ApplicationId).Select(x => (int?)x.OwnerId).SingleOrDefaultAsync(ct);
+        if (ownerId is null)
             throw new HubError(400, "The selected application does not exist.");
+        if (ownerId == actor.Id && (input.Environment == AccessEnvironment.Production || input.AccessLevel == AccessLevel.Admin))
+            throw new HubError(400, "This request would require your own owner approval. Select an application with a different owner.");
 
         var now = DateTime.UtcNow;
         var request = new AccessRequest
