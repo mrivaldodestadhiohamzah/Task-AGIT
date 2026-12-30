@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: accesshub
+      POSTGRES_USER: accesshub
+      POSTGRES_PASSWORD: accesshub_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - hub-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accesshub -d accesshub"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  hub-data:

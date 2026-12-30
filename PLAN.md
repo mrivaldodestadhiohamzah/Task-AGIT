@@ -33,3 +33,5 @@ Use xUnit integration tests against PostgreSQL for standard and high-risk flows,
 ## Plan changes
 
 The workspace was empty and inherited an unrelated parent Git repository. A separate repository was initialized in the workspace before implementation. Further changes will be recorded here.
+
+The host had no Docker or PostgreSQL executable. A temporary PostgreSQL 16 runtime was installed under the ignored `tmp/` directory for migration and integration verification. The generated EF migration was extended with deterministic seed SQL. An explicit EF relational package version resolved a build conflict between design-time and runtime references. High-risk submissions by their own application owner are rejected at creation because no independent owner can approve them. Browser verification was blocked by the origin approval gate, so HTTP integration tests cover CORS and the workflow while the frontend is verified by its production build.
